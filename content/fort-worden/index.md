@@ -75,7 +75,7 @@ Great advice! This was a bounty of textures, shapes, and contours.
 
 The US Coast Guard also has a long history in this site, having operated a lighthouse at this location since 1879. The current structure opened in 1914 and remains active today.
 
-{{ es_cdn_image(id = "es-0725-004", cdn_version = "v1", cdn_key = "img/v1/2004/01/es-0725-004", title = "Point Wilson Lighthouse") }}
+{{ es_cdn_image(id = "es-0725-004", cdn_version = "v1", cdn_key = "img/v1/2004/01/es-0725-004", title = "Point Wilson Lighthouse", alt = "A white lighthouse with a red roof and its lamp lit stands on a grassy bluff overlooking water under an overcast gray sky, framed between two weathered, windswept trees in the foreground at Fort Worden Historical State Park.") }}
 
 {{ es_cdn_image(id = "es-4457-081", cdn_version = "v1", cdn_key = "img/v1/2022/12/es-4457-081", alt = "A white clapboard lighthouse keeper’s house with a red shingled roof and green-trimmed windows, topped by a small white lighthouse tower with a rust-colored dome, set on a grassy coastal point beside a small weathered outbuilding. Golden dune grass fills the foreground with calm water, a distant wooded shoreline, and a cloudy sky behind.") }}
 

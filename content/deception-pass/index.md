@@ -15,6 +15,7 @@ markers = "markers.js"
 bounds = {sw = [48.393, -122.665], ne = [48.418, -122.617]}
 cover = "es-1083-037"
 cover_cdn_key = "img/v1/2007/01/es-1083-037"
+cover_alt = "A low winter sun sinks near the shore at Deception Pass, casting a long blue reflection across the calm water, with silhouetted evergreens on a rocky point in the foreground."
 track_key = "track/v2/2023/06/2023-06-04+deception-pass.json"
 parks = ["relation/3125105"]  # Deception Pass State Park
 +++
@@ -27,15 +28,15 @@ I've lived in Washington for nearly 20 years and yet had not explored the _rest_
 
 But first ... the bridge. I spent a long weekend here with my friend [Peter Hawkins](https://www.phawkinsphoto.com) when he came through for a visit in 2007. We had the luck of a colorful sunset one evening and foggy weather the next morning. Here's what I made of those conditions:
 
-{{ es_cdn_image(id = "es-1083-047", cdn_version = "v1", cdn_key = "img/v1/2007/01/es-1083-047") }}
+{{ es_cdn_image(id = "es-1083-047", cdn_version = "v1", cdn_key = "img/v1/2007/01/es-1083-047", alt = "A dark, silhouetted rocky headland with wind-sculpted pine trees juts into calm water at Deception Pass, the swirling surface glowing soft pink and blue in the fading evening light.") }}
 
-{{ es_cdn_image(id = "es-1083-037", cdn_version = "v1", cdn_key = "img/v1/2007/01/es-1083-037") }}
+{{ es_cdn_image(id = "es-1083-037", cdn_version = "v1", cdn_key = "img/v1/2007/01/es-1083-037", alt = "A low winter sun sinks near the shore at Deception Pass, casting a long blue reflection across the calm water, with silhouetted evergreens on a rocky point in the foreground.") }}
 
-{{ es_cdn_image(id = "es-1084-006", cdn_version = "v1", cdn_key = "img/v1/2007/01/es-1084-006") }}
+{{ es_cdn_image(id = "es-1084-006", cdn_version = "v1", cdn_key = "img/v1/2007/01/es-1084-006", alt = "A silhouetted evergreen tree stands beside a foggy road at dawn near Deception Pass, with red and white light trails from passing vehicles streaking along the pavement under a soft blue, misty sky.") }}
 
-{{ es_cdn_image(id = "es-1084-012", cdn_version = "v1", cdn_key = "img/v1/2007/01/es-1084-012") }}
+{{ es_cdn_image(id = "es-1084-012", cdn_version = "v1", cdn_key = "img/v1/2007/01/es-1084-012", alt = "A concrete bridge with decorative railings and stone towers disappears into thick morning fog at Deception Pass, with dark silhouetted evergreen trees framing the left and right against a hazy purple-gray sky.") }}
 
-{{ es_cdn_image(id = "es-1084-076", cdn_version = "v1", cdn_key = "img/v1/2007/01/es-1084-076", title = "Lost and Unlost") }}
+{{ es_cdn_image(id = "es-1084-076", cdn_version = "v1", cdn_key = "img/v1/2007/01/es-1084-076", title = "Lost and Unlost", alt = "A steel truss bridge arcs across dense morning fog at Deception Pass, its far end dissolving into the gray mist, while a lone evergreen tree rises from the murk in the foreground below.") }}
 
 Fast-forward to 2023 and I'm back to explore more deeply. I've made time to stay off the bridge and see the rest of the park. 
 
