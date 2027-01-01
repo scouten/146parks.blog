@@ -15,37 +15,11 @@ $footer-font-family: interstate, sans-serif;
 @import "../themes/zola-es-theme/sass/style.scss";
 
 @import "./track_map";
-@import "./miniheader";
+@import "./follow";
+@import "./banner";
 @import "./park";
 @import "./park_links";
 @import "./parks_list";
-
-header {
-    background: $dark-accent-background;
-    display: none; // until we re-establish search
-    color: white;
-
-    .brand {
-        margin-top: 1em;
-        text-align: center;
-    }
-
-    .nav {
-        margin: .6em auto;
-        text-align: center;
-
-        li {
-            display: inline;
-            margin: 0 .4em;
-        }
-    }
-
-    a, a:hover { text-decoration: none; }
-
-    .parks .parks a, .about .about a {
-        border-bottom: 2px solid white;
-    }
-}
 
 .page .title-assembly h1.title {
     font-size: 2rem;
@@ -81,8 +55,4 @@ cta inner {
     a {
         color: white;
     }
-}
-
-about .search-assembly {
-    top: .5em;
 }

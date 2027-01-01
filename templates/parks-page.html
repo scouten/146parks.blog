@@ -40,6 +40,9 @@
     <script src="/common/add-gps-markers.js"></script>
     <script src="{{ page.extra.markers }}"></script>
     {% endif %}
+    {% if page.extra.track or page.extra.track_log_key %}
+    <script src="/common/kml-track.js"></script>
+    {% endif %}
     <script>
       let map;
 
@@ -59,17 +62,6 @@
         map.fitBounds(bounds);
         {%- endif -%}
 
-        {% if page.extra.track or page.extra.track_log_key %}
-        var kmlLayer = new google.maps.KmlLayer({
-          {%- if page.extra.track_log_key -%}
-          url: 'https://img.ericscouten.com/{{ page.extra.track_log_key | safe }}',
-          {%- else -%}
-          url: '{{ current_url | safe }}{{ page.extra.track }}',
-          {%- endif -%}
-          preserveViewport: true,
-          map: map
-        });
-        {% endif %}
         {% if page.extra.markers %}
         markers = addGpxMarkers(map);
         {% else %}
@@ -78,6 +70,18 @@
           map: map,
           preserveViewport: false,
         });
+        {% endif %}
+
+        {% if page.extra.track or page.extra.track_log_key %}
+        // Drawn after the markers, so that a track that can't be drawn never costs the page its photos. A CDN track
+        // also gets the same path on this origin to fall back to, for deploy previews.
+        addKmlTrack(map,
+          {%- if page.extra.track_log_key -%}
+          'https://img.ericscouten.com/{{ page.extra.track_log_key | safe }}', '/{{ page.extra.track_log_key | safe }}'
+          {%- else -%}
+          '{{ current_url | safe }}{{ page.extra.track }}'
+          {%- endif -%}
+        );
         {% endif %}
       }
     </script>

@@ -1,0 +1,101 @@
+// The banner across the top of every page: the theme's header, holding the site's logo at the left and the theme's
+// links ("About Eric" and search) at the right. Once the reader scrolls, a park's number and name take the logo's
+// place (static/common/header-scroll.js). Its background, fading out at the foot, is the theme's.
+$banner-height: 70px;  // The part above the fade.
+
+header {
+    a { text-decoration: none !important; }
+
+    // Raised from the theme's place for them, beside its larger logo, to the middle of the banner.
+    .header-links { top: calc(.4em - 15px); }
+}
+
+.banner-site, .banner-park {
+    position: absolute;
+    top: 0;
+    left: 10px;
+    right: 15rem;  // Stops short of the links.
+    height: $banner-height;
+    display: flex;
+    align-items: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .3s, visibility .3s;
+}
+
+header:not(.show-park) .banner-site, header.show-park .banner-park {
+    opacity: 1;
+    visibility: visible;
+}
+
+// The home page opens on its own large logo, so the banner's waits until that one has scrolled away.
+body:has(.logo) header:not(.show-site) .banner-site {
+    opacity: 0;
+    visibility: hidden;
+}
+
+.banner-site img {
+    display: block;
+    width: auto;
+    height: 32px;
+}
+
+.banner-park {
+    font-family: interstate, sans-serif;
+
+    .sequence-assembly {
+        flex: none;
+        position: relative;
+        width: 49px;
+        height: 32px;
+        overflow: hidden;
+    }
+
+    // Sized and placed to land exactly where the "146" in the logo does, so that the number alone seems to change.
+    .sequence {
+        position: absolute;
+        top: 0;
+        right: 1px;
+        width: 32px;
+        text-align: center;
+        font-size: 17.1px;
+        font-weight: 700;
+        line-height: 30px;
+
+        a { color: $dark-accent-background !important; }
+    }
+
+    div.title {
+        position: relative;
+        top: -2.4px;  // Onto the number's baseline.
+        flex: 0 1 auto;
+        min-width: 0;
+        margin: 0;
+        padding-left: .35em;
+        font-family: interstate, sans-serif;
+        font-size: 100%;
+        line-height: 1.5;
+        text-align: left;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .name {
+        color: white;
+        font-size: 80%;
+        font-weight: 700;
+        padding-right: .05em;
+    }
+
+    .designator {
+        color: rgba(255, 255, 255, .5);
+        font-size: 60%;
+        font-weight: 400;
+    }
+}
+
+// The links are narrower on a phone (see the theme's _header.scss).
+@media screen and (max-width: 600px) {
+    .banner-site, .banner-park { right: 7.5rem; }
+}

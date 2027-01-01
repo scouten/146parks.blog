@@ -1,0 +1,14 @@
+// The theme's invitation to subscribe or follow (themes/zola-es-theme/sass/_follow.scss), recoloured for the
+// white-on-brown scheme. This site doesn't set `is_dark`, so the card would otherwise get the theme's light palette.
+.es-follow {
+    --es-follow-ink: rgba(31, 26, 23, .94);
+    --es-follow-edge: rgba(255, 255, 255, .14);
+    --es-follow-text: #ece8e4;
+    --es-follow-muted: #a39b94;
+    --es-follow-field: rgba(255, 255, 255, .06);
+    --es-follow-hover: rgba(255, 255, 255, .1);
+    --es-follow-accent: #f2a65a;
+    --es-follow-accent-hover: #f5ba7f;
+    --es-follow-on-accent: #1f1a17;
+    --es-follow-shadow: rgba(0, 0, 0, .45);
+}
