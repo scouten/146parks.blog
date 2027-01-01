@@ -10,29 +10,32 @@
   <meta name="theme-color" content="#1f1a17">
 {% endblock favicon %}
 
+{% block extraheaders %}
+  <script src="/common/header-scroll.js"></script>
+{% endblock extraheaders %}
+
 {% block brand %}
+  <div class="banner-site">
+    <a href="/"><img src="/common/146-parks.png" alt="146 Parks" width="246" height="80"></a>
+  </div>
+  {% if page.title and page.extra.seq %}
+  <div class="banner-park">
+    <div class="sequence-assembly">
+      <a href="#top"><img src="/common/wa-shape.png" alt="" width="49" height="32"></a>
+      <div class="sequence"><a href="#top">{{ page.extra.seq }}</a></div>
+    </div>
+    <div class="title">
+      <a href="#top">
+        <span class="name">{{ page.title }}</span>
+        <span class="designator">{% if page.extra.designator %}{{ page.extra.designator }}{% else %}State Park{% endif %}</span>
+      </a>
+    </div>
+  </div>
+  {% endif %}
 {% endblock brand %}
 
 {% block nav %}
 {% endblock nav %}
-
-{% block miniheader %}
-  <miniheader id="miniheader">
-    <div class="sequence-assembly">
-      <a href="#top"><img src="/common/wa-shape.png" alt="" width="49" height="32"></a>
-      <div class="sequence"><a href="#top">{% if page.extra.seq %}{{ page.extra.seq }}{% endif %}</a></div>
-    </div>
-    {% if page.title %}
-      <div class="title">
-        <a href="#top">
-        <span class="name">{{ page.title }}</span>
-        <span class="designator">{% if page.extra.designator %}{{ page.extra.designator }}{% else %}State Park{% endif %}</span>
-        </a>
-      </div>
-    {% endif %}
-    </div>
-  </miniheader>
-{% endblock %}
 
 {% block footer %}
   <p>All text, photography, and site design copyright © 2020–{{ now() | date(format="%Y") }}, <a href="https://ericscouten.com">Eric Scouten</a>, unless otherwise attributed.</p>

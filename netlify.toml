@@ -13,10 +13,10 @@ ZOLA_VERSION = "0.19.2" # -- restore when back to published version
 # `$DEPLOY_PRIME_URL`.
 
 [context.deploy-preview]
-# Previews also proxy the track JSON through their own origin: the CDN's CORS rule
+# Previews also proxy the track JSON and KML through their own origin: the CDN's CORS rule
 # lists exact origins, and Tigris does not match *.netlify.app. The theme retries
-# /track/... on the page origin when the direct fetch is refused. Production does not proxy.
-command = "zola build --base-url $DEPLOY_PRIME_URL && printf '/track/* https://img.ericscouten.com/track/:splat 200\\n' >> public/_redirects" # -- restore when back to published version
+# /track/... and /kml/... on the page origin when the direct fetch is refused. Production does not proxy.
+command = "zola build --base-url $DEPLOY_PRIME_URL && printf '/track/* https://img.ericscouten.com/track/:splat 200\\n/kml/* https://img.ericscouten.com/kml/:splat 200\\n' >> public/_redirects" # -- restore when back to published version
 # command = "curl -sL https://github.com/scouten/zola/releases/download/v0.16.1.es1/zola.tar.gz | tar zxv && chmod +x ./zola && ./zola build --base-url $DEPLOY_PRIME_URL"
 
 # The parks map and to-do map pages gave way to the home page's Washington map.
