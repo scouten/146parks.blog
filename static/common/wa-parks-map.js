@@ -6,7 +6,8 @@
  * and the park in view is marked on it. Clicking it opens it full-screen, as a park page's map expands, where the reader
  * can pan and zoom, see a park's cover photo by pointing at it, and open its page. On a phone the corner map is the
  * theme's bottom strip, a 76 px picture of the state, which draws only the park in view and stays out of the way
- * until a card is in view. Reads:
+ * until a card is in view. On a wide screen, where the cards are a wall of photos (sass/home.scss), the park in view is
+ * the one the reader points at. Reads:
  *   - #wa-parks-config          JSON written by parks-list.html (the parks, the parks still to do, basemap options)
  *   - the site's `region_outline`, the state's outline (from OpenStreetMap), which the map sets apart from its
  *     surroundings with the theme's `addRegion`
@@ -28,6 +29,9 @@
 
   // The reading line, as a fraction of the window's height: the card that crosses it is the one in view.
   const FOCUS_LINE = 0.4;
+
+  // The cards are a wall of photos, several to a row, from this width on (as in sass/home.scss).
+  const WALL = matchMedia('(min-width: 1000px)');
 
   const notice = document.getElementById('es-track-notice');
   const ico = document.getElementById('es-track-ico');
@@ -185,8 +189,12 @@
 
   // ------------------------------------------------------------ following the reader
   // The card that crosses the reading line, else the nearest one; -1 before the first card reaches the line.
+  // On the wall, the one with the pointer or the focus, or -1 for none.
+  let pointed = -1;
+
   function focusIndex() {
     if (!cards.length) return -1;
+    if (WALL.matches) return pointed;
     const line = innerHeight * FOCUS_LINE;
     if (cards[0].el.getBoundingClientRect().top > line) return -1;
 
@@ -214,6 +222,18 @@
     applyFilters();
     updateIdle();
   }
+
+  cards.forEach((c, i) => {
+    const point = k => {
+      pointed = k;
+      if (WALL.matches) setFocus(k);
+    };
+
+    c.el.addEventListener('pointerenter', () => point(i));
+    c.el.addEventListener('pointerleave', () => point(-1));
+    c.el.addEventListener('focusin', () => point(i));
+    c.el.addEventListener('focusout', () => point(-1));
+  });
 
   let ticking = false;
   function onScroll() {
@@ -261,7 +281,10 @@
     map.touchPitch.disable();
   }
 
+  let expandWhenReady = false;  // The reader asked for the full-screen map before it had loaded.
+
   function setExpanded(v) {
+    if (!mapReady) expandWhenReady = v;
     if (v === expanded || !mapReady) return;
     expanded = v;
     hideCard();
@@ -405,7 +428,7 @@
     if (expanded || e.target.closest('.es-track-attr-btn, .es-track-attr, .es-track-collapse')) return;
     if (collapsed) { setCollapsed(false, true); return; }
     const c = focus >= 0 ? cards[focus] : null;
-    if (e.target.closest('.es-track-bar')) { if (c) location.href = c.park.url; return; }
+    if (e.target.closest('.es-track-bar') && (c || !WALL.matches)) { if (c) location.href = c.park.url; return; }
     setExpanded(true);
   });
   attrBtn.addEventListener('click', e => { e.stopPropagation(); attrBtn.setAttribute('aria-expanded', String(attrBtn.getAttribute('aria-expanded') !== 'true')); });
@@ -464,6 +487,7 @@
       mapReady = true;
       applyFilters();
       frame(false);
+      if (expandWhenReady) setExpanded(true);
     });
     map.on('error', e => { const m = (e && e.error && e.error.message) || ''; if (m) console.warn('wa-parks-map:', m); });
     onScroll();

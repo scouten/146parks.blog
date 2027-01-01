@@ -10,6 +10,9 @@ header {
     .header-links { top: calc(.4em - 15px); }
 }
 
+// The two trade places by opacity alone, each on a layer of its own that is always there. Fading `visibility` too has
+// the browser drop and rebuild those layers as the reader scrolls, and Safari can then leave the one coming back
+// undrawn. The script keeps the one that doesn't show out of the keyboard's reach.
 .banner-site, .banner-park {
     position: absolute;
     top: 0;
@@ -19,19 +22,20 @@ header {
     display: flex;
     align-items: center;
     opacity: 0;
-    visibility: hidden;
-    transition: opacity .3s, visibility .3s;
+    pointer-events: none;
+    will-change: opacity;
+    transition: opacity .3s;
 }
 
 header:not(.show-park) .banner-site, header.show-park .banner-park {
     opacity: 1;
-    visibility: visible;
+    pointer-events: auto;
 }
 
 // The home page opens on its own large logo, so the banner's waits until that one has scrolled away.
 body:has(.logo) header:not(.show-site) .banner-site {
     opacity: 0;
-    visibility: hidden;
+    pointer-events: none;
 }
 
 .banner-site img {

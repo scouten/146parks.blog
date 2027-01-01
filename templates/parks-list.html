@@ -1,6 +1,49 @@
 {% extends "base.html" -%}
 
+{%- block extraheaders %}
+{{ super() }}
+  <link rel="stylesheet" href="/home.css">
+{%- endblock extraheaders %}
+
 {% block content -%}
+{%- set visited_parks = get_section(path="_index.md") | get(key="pages") | filter(attribute="extra.seq") | reverse -%}
+{%- set all_todo = get_page(path="todo.md") | get(key="extra") | get(key="parks") -%}
+{%- set unpublished = all_todo | filter(attribute="seq") | length -%}
+{%- set visited_count = visited_parks | length + unpublished -%}
+{%- set to_go = all_todo | length - unpublished -%}
+{%- set latest = visited_parks | first -%}
+
+{#- The opening, on a wide screen only (sass/home.scss): the latest parks' covers in turn (static/home.js, which loads
+    each as its turn comes up). -#}
+<div class="home-hero">
+  <div aria-hidden="true">
+    {%- for page in visited_parks | slice(end=8) %}
+    {%- set photo = "https://img.ericscouten.com/" ~ page.extra.cover_cdn_key ~ "/" ~ page.extra.cover %}
+    <div class="home-slide{% if loop.first %} is-shown{% endif %}" data-url="{{ page.permalink | safe }}" data-seq="{{ page.extra.seq }}" data-title="{{ page.title }}" data-designator="{{ page.extra.designator | default(value="State Park") }}">
+      <img alt="" decoding="async" sizes="100vw" data-src="{{ photo }}-1500w.jpg" data-srcset="{{ photo }}-1000w.jpg 1000w, {{ photo }}-1500w.jpg 1500w, {{ photo }}-2400w.jpg 2400w">
+    </div>
+    {%- endfor %}
+  </div>
+  <div class="home-hero-text">
+    <p class="home-count">{{ visited_count }} parks visited · {{ to_go }} to go</p>
+    <h1>{{ config.description | trim_end_matches(pat=".") }}</h1>
+    <div class="home-lead">{{ section.content | safe }}</div>
+    <div class="home-links">
+      <a href="{{ latest.permalink | safe }}">Latest: {{ latest.title }} →</a>
+      <button type="button" class="home-map-button">See the map</button>
+    </div>
+  </div>
+  <a class="home-explore" href="#parks">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg>
+    Browse all the parks
+  </a>
+  <a class="home-hero-caption park-link" href="{{ latest.permalink | safe }}">
+    <span class="sequence-assembly"><img src="/common/wa-shape.png" alt="" width="49" height="32"><span class="sequence">{{ latest.extra.seq }}</span></span>
+    <span><span class="name">{{ latest.title }}</span> <span class="designator">{{ latest.extra.designator | default(value="State Park") }}</span></span>
+  </a>
+</div>
+<script src="/home.js"></script>
+
 <div class="logo">
   <p>
     <a href="/"><img src="/common/146-parks.png" width="246" height="80"></a>
@@ -25,31 +68,57 @@
 </div>
 {% endif -%}
 
-<div class="parks-list">
+<div class="parks-list" id="parks">
 {% set parks = get_section(path="_index.md") -%}
-{% for page in parks.pages | filter(attribute="extra.seq") | reverse -%}
-  <div class="park-entry" data-seq="{{ page.extra.seq }}">
+{%- set_global years = [] -%}
+{%- for page in visited_parks -%}
+{%- if page.year not in years -%}{%- set_global years = years | concat(with=page.year) -%}{%- endif -%}
+{%- endfor -%}
+{#-
+  The parks, newest first, a year at a time. On a wide screen, each year is a wall of photos four columns across, whose
+  first tile is two by two. The rest of a year's parks may not fill its last row, so, by how many are left over, one or
+  two tiles at the end are made two columns wide, or a second tile is made large. Elsewhere, it's all one list.
+-#}
+{%- for year in years -%}
+{%- set year_parks = visited_parks | filter(attribute="year", value=year) -%}
+{%- set count = year_parks | length -%}
+{%- set extra = count % 4 -%}
+<h2 class="year-head">{{ year }} <span>{{ count }} park{{ count | pluralize }}</span></h2>
+<div class="year-parks">
+{% for page in year_parks -%}
+  {%- set_global shape = "" -%}
+  {%- if count == 1 -%}{%- set_global shape = " is-large is-full" -%}
+  {%- elif loop.first -%}{%- set_global shape = " is-large" -%}
+  {%- elif extra == 2 and count < 10 and loop.index == 2 -%}{%- set_global shape = " is-large" -%}
+  {%- elif extra == 2 and count >= 10 and loop.index == 6 -%}{%- set_global shape = " is-large is-right" -%}
+  {%- elif extra == 0 and loop.last -%}{%- set_global shape = " is-wide" -%}
+  {%- elif extra == 3 and loop.index >= count - 1 -%}{%- set_global shape = " is-wide" -%}
+  {%- endif -%}
+  <div class="park-entry{{ shape }}" data-seq="{{ page.extra.seq }}">
     <div class="park-link">
       <div class="sequence-assembly">
-        <a href="{{ page.permalink | safe }}"><img src="/common/wa-shape.png" alt="" width="49" height="32"></a>
-        <div class="sequence"><a href="{{ page.permalink | safe }}">{% if page.extra.seq -%}{{ page.extra.seq }}{% endif -%}</a></div>
+        <a href="{{ page.permalink | safe }}" tabindex="-1"><img src="/common/wa-shape.png" alt="" width="49" height="32"></a>
+        <div class="sequence"><a href="{{ page.permalink | safe }}" tabindex="-1">{{ page.extra.seq }}</a></div>
       </div>
       {% if page.title -%}
       <div class="title">
         <a href="{{ page.permalink | safe }}">
-        <span class="name">{{ page.title }}</span>
+        <span class="name" data-initial="{{ page.title | truncate(length=1, end="") }}">{{ page.title }}</span>
         <span class="designator">{% if page.extra.designator -%}{{ page.extra.designator }}{% else -%}State Park{% endif -%}</span>
         </a>
+        <span class="tile-facts">{{ page.extra.near }} · visited {% if page.extra.visited %}{{ page.extra.visited }}{% else %}{{ page.date | date(format="%-d %B %Y") }}{% endif %}</span>
       </div>
       {% endif -%}
     </div>
     <div class="cover">
-      <a href="{{ page.permalink | safe }}">
-        {%- if page.extra.cover_cdn_key -%}
-          <img src="https://img.ericscouten.com/{{ page.extra.cover_cdn_key | safe}}/cover-{{ page.extra.cover | safe}}-1000w.jpg" width="1000" height="562">
-        {%- else -%}
-          <img src="{{ page.permalink | safe }}/cover-{{ page.extra.cover | safe}}.jpg" width="1000" height="562">
-        {%- endif -%}
+      <a href="{{ page.permalink | safe }}" tabindex="-1">
+        {%- set photo = "https://img.ericscouten.com/" ~ page.extra.cover_cdn_key ~ "/" -%}
+        <picture>
+          {%- if shape is containing("is-large") %}
+          <source media="(min-width: 1000px)" sizes="{% if count == 1 %}100vw{% else %}50vw{% endif %}" srcset="{{ photo ~ page.extra.cover }}-1000w.jpg 1000w, {{ photo ~ page.extra.cover }}-1500w.jpg 1500w, {{ photo ~ page.extra.cover }}-2400w.jpg 2400w">
+          {%- endif %}
+          <img src="{{ photo }}cover-{{ page.extra.cover }}-1000w.jpg" width="1000" height="562"{% if year != years[0] or not loop.first %} loading="lazy"{% endif %} decoding="async" alt="{{ page.extra.cover_alt | default(value="") }}">
+        </picture>
       </a>
     </div>
     <div class="read-more">
@@ -63,6 +132,8 @@
     </div>
     {% endif -%}
   </div>
+{% endfor -%}
+</div>
 {% endfor -%}
 </div>
 

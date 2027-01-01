@@ -1,0 +1,399 @@
+@charset "utf-8";
+
+// The home page (templates/parks-list.html), photo-forward on a wide screen: it opens on the latest parks' covers in
+// turn, filling the window (static/home.js), and lays every park out in a wall of photos, a year at a time. Unlike the
+// park pages' layout, this one suits a large iPad held upright too. On narrower screens, the page is the regular list.
+
+@import "./lead";
+
+$ink: #14100e;
+$accent: #f2a65a;  // The track map's traveled amber.
+$sans: interstate, sans-serif;
+$gutter: clamp(1.5rem, 4vw, 4.5rem);
+$gap: .8rem;
+
+.home-hero, .year-head, .park-entry .tile-facts { display: none; }
+
+@media (min-width: 1000px) {
+    html { scroll-padding-top: 5rem; }
+
+    header ~ section.section { padding: 0 !important; }  // The opening runs up under the header.
+
+    section.section > .container {
+        max-width: none;
+        width: auto;
+    }
+
+    // The opening says all of this, larger.
+    .logo, .welcome { display: none; }
+
+    .home-at-hero #header { background: linear-gradient(rgba(20, 16, 14, .75), rgba(20, 16, 14, 0)); }
+
+    // ---------------------------------------------------------- the opening
+    .home-hero {
+        display: block;
+        position: relative;
+        min-height: max(100vh, 34rem);
+        min-height: max(100svh, 34rem);
+        overflow: clip;
+        background: $ink;
+        color: #fff;
+
+        &::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            background:
+                linear-gradient(to top, rgba(20, 16, 14, .9) 0%, rgba(20, 16, 14, .4) 38%, rgba(20, 16, 14, 0) 70%),
+                linear-gradient(to right, rgba(20, 16, 14, .5), rgba(20, 16, 14, 0) 60%);
+        }
+    }
+
+    .home-slide {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        transform: scale(1.06);
+
+        // The photo going out holds its scale as it fades, and only resets once it's out of sight.
+        transition: opacity 2.2s ease, transform 0s linear 2.2s;
+
+        // The photo shown settles slowly as it fades in.
+        &.is-shown {
+            opacity: 1;
+            transform: none;
+            transition: opacity 2.2s ease, transform 9s ease-out;
+        }
+
+        img {
+            width: 100%;
+            height: 100%;
+            max-width: none;
+            object-fit: cover;
+        }
+    }
+
+    .home-hero-text {
+        position: absolute;
+        z-index: 2;
+        left: $gutter;
+        bottom: 7rem;
+        max-width: min(54rem, calc(100% - 2 * #{$gutter}));
+        text-shadow: 0 1px 14px rgba(0, 0, 0, .5);
+
+        > * {
+            max-width: none;
+            margin: 0;
+        }
+
+        .home-count {
+            margin-bottom: 1rem;
+            color: $accent;
+            font-family: $sans;
+            font-size: .85rem;
+            font-weight: 700;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin-bottom: 1.2rem;
+            color: #fff;
+            font-family: $sans;
+            font-size: clamp(2.4rem, 4.6vw, 4.5rem);
+            font-weight: 700;
+            line-height: 1.06;
+            letter-spacing: -.015em;
+            text-wrap: balance;
+
+            // Each line moves left by the space the font builds in before its first letter: .09em for the "My" line, and
+            // .05em for the "Washington’s" line (see _lead.scss).
+            position: relative;
+            left: -.05em;
+            text-indent: -.04em;
+        }
+
+        .home-lead p {
+            max-width: 46rem;
+            margin: 0;
+            color: rgba(255, 255, 255, .94);
+            font-size: clamp(1.25rem, 1.6vw, 1.5rem);  // As the summaries on the park pages.
+            line-height: 1.5;
+        }
+    }
+
+    .home-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .8rem;
+        padding-top: 1.6rem;
+
+        a, button {
+            padding: .7rem 1.3rem;
+            border: 1.5px solid $accent;
+            border-radius: 999px;
+            background: rgba(20, 16, 14, .5);
+            color: $accent;
+            font-family: $sans;
+            font-size: .9rem;
+            font-weight: 700;
+            line-height: 1.2;
+            text-decoration: none;
+            text-shadow: none;
+            cursor: pointer;
+            transition: background-color .2s ease, color .2s ease;
+
+            &:hover, &:focus-visible {
+                background: $accent;
+                color: $ink;
+            }
+        }
+
+        button {
+            border-color: rgba(255, 255, 255, .5);
+            color: #fff;
+
+            &:hover, &:focus-visible {
+                border-color: #fff;
+                background: #fff;
+            }
+        }
+    }
+
+    // Which park the photo is from, and the way to it.
+    .home-hero a.home-hero-caption {
+        position: absolute;
+        z-index: 2;
+        right: $gutter;
+        bottom: 2rem;
+        display: flex;
+        align-items: center;
+        gap: .7rem;
+        color: #fff;
+        font-family: $sans;
+        text-decoration: none;
+        transition: opacity .6s ease;
+
+        &.is-changing { opacity: 0; }
+
+        .name { font-weight: 700; }
+        .designator { opacity: .7; }
+        &:hover .name { color: $accent; }
+    }
+
+    .home-hero a.home-explore {
+        position: absolute;
+        z-index: 2;
+        left: $gutter;
+        bottom: 2rem;
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        color: rgba(255, 255, 255, .8);
+        font-family: $sans;
+        font-size: .9rem;
+        text-decoration: none;
+
+        svg {
+            width: 1.3rem;
+            height: 1.3rem;
+            fill: none;
+            stroke: $accent;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            animation: home-bob 2.4s ease-in-out infinite;
+        }
+
+        &:hover { color: #fff; }
+    }
+
+    // ---------------------------------------------------------- the wall
+    .coming-soon { margin: 3rem auto 0; }
+
+    .parks-list {
+        max-width: 1800px;
+        margin: 0 auto;
+        padding: 1rem $gutter 5rem;
+    }
+
+    .year-head {
+        display: flex;
+        align-items: baseline;
+        gap: .8rem;
+        width: auto;
+        max-width: none;
+        margin: 3.5rem 0 1rem;
+        color: #fff;
+        font-family: $sans;
+        font-size: clamp(2rem, 3.2vw, 3rem);
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: -.01em;
+        text-indent: -.06em;  // The space the font builds in before a "2".
+
+        span {
+            opacity: .55;
+            text-indent: 0;
+            font-size: 1rem;
+            font-weight: 400;
+            letter-spacing: 0;
+        }
+    }
+
+    // Each year's rows come out whole, whatever its count: the template makes some of its tiles larger or wider.
+    .year-parks {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-auto-rows: clamp(10.5rem, 14.5vw, 17rem);
+        grid-auto-flow: dense;
+        gap: $gap;
+    }
+
+    .park-entry {
+        max-width: none;
+        min-width: 0;
+        margin: 0;
+        overflow: hidden;
+        border-radius: 8px;
+        background: $ink;
+
+        &.is-wide { grid-column: span 2; }
+
+        &.is-large {
+            grid-column: span 2;
+            grid-row: span 2;
+        }
+
+        &.is-right { grid-column: 3 / span 2; }
+
+        &.is-full { grid-column: 1 / -1; }
+
+        .cover, .cover a, .cover picture {
+            display: block;
+            height: 100%;
+        }
+
+        .cover img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            max-width: none;
+            max-height: none;
+            object-fit: cover;
+            transition: transform .8s cubic-bezier(.2, .7, .2, 1);
+        }
+
+        .read-more, .summary { display: none; }
+
+        // The park's number and name lie over the photo's foot. The name's link covers the tile.
+        .park-link {
+            top: auto;
+            bottom: 0;
+            box-sizing: border-box;
+            align-items: flex-end;
+            padding: 3.5rem .9rem .8rem;
+            background: linear-gradient(to top, rgba(20, 16, 14, .88), rgba(20, 16, 14, .5) 50%, rgba(20, 16, 14, 0));
+
+            .title {
+                min-width: 0;
+                margin-left: .6rem;
+                line-height: 1.15;
+
+                > a {
+                    display: block;
+                    color: #fff;
+                    text-decoration: none;
+
+                    &::before {
+                        content: '';
+                        position: absolute;
+                        inset: -100vh 0 0;
+                    }
+                }
+            }
+
+            .name {
+                @include align-lead;
+                display: block;
+                opacity: 1;
+                font-size: 1.1rem;
+                text-wrap: balance;
+            }
+
+            .designator {
+                display: block;
+                margin: .15rem 0 0 -.055em;  // The space the font builds in before an "S", as most of these start with.
+                opacity: .7;
+                font-size: .8rem;
+                line-height: 1.3;
+            }
+
+            // Where it is and when I visited, as the reader points at the tile.
+            .tile-facts {
+                display: block;
+                max-height: 0;
+                overflow: hidden;
+                color: $accent;
+                font-family: $sans;
+                font-size: .8rem;
+                font-weight: 400;
+                line-height: 1.35;
+                opacity: 0;
+                transition: max-height .35s ease, opacity .35s ease;
+            }
+        }
+
+        &.is-large .park-link, &.is-full .park-link {
+            padding: 5rem 1.3rem 1.2rem;
+
+            .name { font-size: clamp(1.5rem, 2.2vw, 2.1rem); }
+            .designator { font-size: 1rem; }
+            .tile-facts { font-size: .95rem; }
+        }
+
+        &:hover, &:focus-within {
+            .cover img { transform: scale(1.05); }
+
+            .park-link .tile-facts {
+                max-height: 3em;
+                opacity: 1;
+            }
+        }
+
+        &:focus-within {
+            outline: 2px solid $accent;
+            outline-offset: 2px;
+        }
+    }
+
+    // ---------------------------------------------------------- the corner map
+    // It waits for the wall, where the park under the pointer lights up on it (static/common/wa-parks-map.js).
+    .es-track-widget.is-corner {
+        left: auto;
+        right: 16px;
+
+        &.over-photo:not(:hover):not(:focus-within) { opacity: 1; }
+    }
+
+    .home-at-hero .es-track-widget.is-corner {
+        opacity: 0 !important;
+        visibility: hidden;
+        pointer-events: none;
+    }
+}
+
+@keyframes home-bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(.3rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .home-slide, .home-slide.is-shown, .park-entry .cover img { transition: none !important; }
+
+    .park-entry:is(:hover, :focus-within) .cover img { transform: none !important; }
+
+    .home-explore svg { animation: none !important; }
+}

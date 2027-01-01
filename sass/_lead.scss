@@ -1,0 +1,17 @@
+// Interstate Bold builds a little space in before each letter, in proportion to its size, so a big title sits visibly in
+// from the smaller lines beside it. These are those spaces in ems, measured from the font, by the title's first letter,
+// which the templates give in `data-initial`. A title lines up once it moves left by `--lead`.
+$leads: (
+    "A": .04, "B": .09, "C": .053, "D": .09, "E": .09, "F": .09, "G": .053, "H": .09, "I": .1, "J": .032, "K": .09,
+    "L": .09, "M": .09, "N": .09, "O": .051, "P": .09, "Q": .053, "R": .09, "S": .056, "T": .045, "U": .085, "V": .04,
+    "W": .05, "X": .045, "Y": .022, "Z": .068,
+);
+
+@each $letter, $lead in $leads {
+    [data-initial="#{$letter}"] { --lead: #{$lead}; }
+}
+
+@mixin align-lead {
+    position: relative;
+    left: calc(var(--lead, 0) * -1em);
+}

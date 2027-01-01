@@ -1,0 +1,595 @@
+@charset "utf-8";
+
+// The photo-forward layout of a park's page (templates/parks-page.html, static/split-page.js), adapted from
+// ericscouten.travel's. Every rule here waits for the script to switch the layout on with the `es-split` class, which it
+// does only on a wide screen; otherwise the page is the regular one.
+
+@import "./dot_rail";
+@import "./lead";
+
+$ink: #14100e;
+$ground: rgba(20, 16, 14, .68);  // Under text that lies over a photo.
+$accent: #f2a65a;  // The track map's traveled amber.
+$accent-hover: #f8c38d;
+$sans: interstate, sans-serif;
+$text-shade-pad: 20px;  // As `SHADE_PAD_X` in the script.
+$fade: .6s;
+$settle: .45s;
+$next-height: 4.5rem;
+
+.split-stage, .split-hero, .split-tail, .split-next, .split-text-shade, .split-rail, .split-onward, .split-map-hint {
+    display: none;
+}
+
+// Outside this layout, the story's box is transparent to the page's own.
+.split-story, .split-stage-track { display: contents; }
+
+.es-split {
+    --split-col: clamp(22rem, 27vw, 30rem);  // The text column's width, and the map's.
+
+    section.section { padding: 0 !important; }
+
+    section.section > .container {
+        max-width: none;
+        width: auto;
+    }
+
+    .park.page { padding: 0; }
+
+    // The regular page's links to the next and previous parks give way to the bar at the foot of the window.
+    #next_prev { display: none; }
+
+    // ---------------------------------------------------------- the story's grid
+    .split-story {
+        display: grid;
+        position: relative;
+        grid-template-columns:
+            [stage-start] minmax(0, 1fr)
+            [text-start] calc(var(--split-col) - #{2 * $text-shade-pad})
+            [text-end] $text-shade-pad;
+    }
+
+    .split-stage-track {
+        display: block;
+        grid-column: 1 / -1;
+    }
+
+    #es-content {
+        display: contents;
+
+        // The text lies over the stage and over its own ground.
+        > * {
+            grid-column: text;
+            position: relative;
+            z-index: 2;
+            box-sizing: border-box;
+            width: auto;
+            max-width: none;
+            margin: 0 0 1em;
+            text-shadow: 0 1px 8px rgba(0, 0, 0, .65);
+            transition: opacity .4s ease;
+        }
+
+        > p, > p:first-of-type { font-size: 1.15rem; }
+
+        > .is-past { opacity: .45; }
+
+        a { color: $accent; }
+        a:hover { color: $accent-hover; }
+
+        // Each photo keeps its place in the text, and its alt text, but is seen only on the stage.
+        > .split-place {
+            height: 0;
+            margin: 3rem 0 0;
+            padding: 0;
+            overflow: hidden;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        // The opening's text scrolls well away before the story's comes up after it.
+        > .split-first { margin-top: 75vh; }
+
+        > .split-onward {
+            display: block;
+            margin-top: 1.5rem;
+            font-family: $sans;
+            font-size: .95rem;
+            color: rgba(255, 255, 255, .5);
+
+            a { font-weight: 700; }
+        }
+    }
+
+    // Room after the text for the last photo to hold the window a while before it scrolls away.
+    .split-tail {
+        display: block;
+        grid-column: text;
+        height: 175vh;
+    }
+
+    .split-text-shade {
+        display: block;
+        position: absolute;
+        z-index: 1;
+        border-radius: 10px 0 0 10px;  // Square against the window's edge.
+        background: $ground;  // Plain, not blurred: older GPUs can't keep a blur up as it scrolls.
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity $fade ease;
+
+        &.is-current { opacity: 1; }
+    }
+
+    // ---------------------------------------------------------- the stage
+    .split-stage {
+        display: block;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        height: 100dvh;
+        overflow: clip;
+        background: $ink;
+    }
+
+    // The scene in view fades in over the one before, which stays put until it is covered.
+    .split-frame {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        margin: 0;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0s linear $fade, visibility 0s linear $fade, bottom $settle ease;
+
+        &.is-current {
+            z-index: 2;
+            opacity: 1;
+            visibility: visible;
+            transition: opacity $fade ease, bottom $settle ease;
+        }
+
+        // A photo's top tucks under the fading foot of the site's header, but not its solid top.
+        &:not(.is-opening) { padding-top: var(--split-header-solid, 0px); }
+
+        // A video stops short of the map's info line, so that all of its controls show.
+        &.is-video { bottom: var(--split-map-bar, 0px); }
+    }
+
+    &.es-split-last .split-frame { bottom: $next-height; }
+    &.es-split-last .split-frame.is-video { bottom: max(var(--split-map-bar, 0px), #{$next-height}); }
+
+    // A blurred, darkened copy of the photo fills the stage around it, so a photo of any shape sits in its own light.
+    .split-backdrop {
+        position: absolute;
+        top: -8%;
+        left: -8%;
+        width: 116%;
+        height: 116%;
+        max-width: none;
+        max-height: none;
+        object-fit: cover;
+        filter: blur(32px) brightness(.38) saturate(1.15);
+    }
+
+    .split-photo {
+        position: relative;
+        display: block;
+        width: 100%;
+        height: 100%;
+        max-width: none;
+        max-height: none;
+        object-fit: contain;
+    }
+
+    .split-frame .video-wrapper {
+        position: relative;
+        width: min(100%, calc((100dvh - var(--split-header-solid, 0px) - var(--split-map-bar, 0px)) * 16 / 9));
+        max-width: none;
+        aspect-ratio: 16 / 9;
+        background: #000;
+
+        .video-js {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+    }
+
+    .split-caption {
+        position: absolute;
+        z-index: 4;
+        width: fit-content;
+        max-width: calc(100% - 4rem - var(--split-col));  // Clear of the map.
+        margin: 0;
+        padding: .35rem .8rem;
+        border-radius: 0 6px 0 0;
+        background: $ground;
+        color: rgba(255, 255, 255, .92);
+        font-family: $sans;
+        font-size: .9rem;
+        line-height: 1.4;
+        opacity: 0;
+        transition: opacity $fade ease;
+
+        &.is-shown { opacity: 1; }
+    }
+
+    // ---------------------------------------------------------- the opening
+    // The opening's photos fill the whole stage, shaded at the foot and left for its text.
+    .split-slide {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        max-width: none;
+        max-height: none;
+        object-fit: cover;
+        opacity: 0;
+        transform: scale(1.06);
+
+        // The photo going out holds its scale as it fades, and only resets once it's out of sight.
+        transition: opacity 2.2s ease, transform 0s linear 2.2s;
+
+        // The photo shown settles slowly as it fades in.
+        &.is-shown {
+            opacity: 1;
+            transform: none;
+            transition: opacity 2.2s ease, transform 9s ease-out;
+        }
+    }
+
+    .split-frame.is-opening::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background:
+            linear-gradient(to top, rgba(20, 16, 14, .9) 0%, rgba(20, 16, 14, .45) 35%, rgba(20, 16, 14, 0) 65%),
+            linear-gradient(to right, rgba(20, 16, 14, .45), rgba(20, 16, 14, 0) 55%);
+    }
+
+    .split-hero {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        grid-column: 1 / -1;
+        position: relative;
+        z-index: 1;
+        min-height: max(100vh, 28rem);
+        min-height: max(100svh, 28rem);
+    }
+
+    .split-hero-text {
+        max-width: min(60rem, 75vw);
+        padding: 7rem 6vw 2rem;  // Clear of the header, should the text outgrow the window.
+        text-shadow: 0 1px 12px rgba(0, 0, 0, .55);
+
+        .split-hero-back {
+            display: inline-block;
+            margin: 0 0 1.5rem;
+            color: $accent;
+            font: 700 .85rem/1.4 $sans;
+            letter-spacing: .04em;
+
+            &:hover, &:focus-visible {
+                color: #fff;
+                text-decoration: none;
+            }
+        }
+
+        // The park's number on the state's shape, beside its name, as on the regular page but larger.
+        .title-assembly {
+            max-width: none;
+            margin: 0;
+            align-items: flex-start;
+        }
+
+        .sequence-assembly { filter: drop-shadow(0 2px 12px rgba(0, 0, 0, .4)); }
+        .sequence { text-shadow: none; }
+
+        .title-and-visited { margin: 0 0 0 1.4rem; }
+
+        h1.title {
+            // The middle of the name's capitals, .53em down its first line, meets the middle of the state's straight right
+            // edge, 28px down the shape, whatever size the name is.
+            margin: calc(28px - .53em) 0 .8rem;
+            font-size: clamp(2.4rem, min(4.6vw, 8vh), 4.5rem);  // By height too, for a wide, short window.
+            line-height: 1.04;
+            letter-spacing: -.01em;
+
+            .name {
+                @include align-lead;
+                display: block;
+                font-size: 1em;
+            }
+
+            .designator {
+                display: block;
+                margin: .35em 0 0 -.055em;  // The space the font builds in before an "S", as most of these start with.
+                opacity: .8;
+                font-size: .42em;
+                line-height: 1.2;
+                letter-spacing: 0;
+            }
+        }
+
+        // Where the park is, and when I visited, on one line.
+        .near, .visited {
+            display: inline;
+            margin: 0;
+            opacity: .85;
+            font-size: .95rem;
+        }
+
+        .visited::before { content: '· '; }
+
+        .home-link { display: none; }  // The link above the title stands in for it.
+    }
+
+    .split-hero-summary {
+        max-width: 42rem;
+        margin: 1.4rem 0 0 calc(99px + 1.4rem);  // In line with the park's name.
+
+        > * {
+            max-width: none;
+            margin: 0 0 .8rem;
+            color: rgba(255, 255, 255, .94);
+            font-size: clamp(1.2rem, 1.6vw, 1.5rem);
+            line-height: 1.45;
+        }
+
+        a { color: $accent; }
+        a:hover { color: $accent-hover; }
+    }
+
+    .split-hero-more {
+        display: inline-flex;
+        align-items: center;
+        align-self: center;
+        gap: .5rem;
+        position: sticky;
+        bottom: 2rem;
+        margin-bottom: 2rem;
+        padding: .6rem 1rem .6rem 1.3rem;
+        border: 1.5px solid rgba(255, 255, 255, .55);
+        border-radius: 999px;
+        background: rgba(20, 16, 14, .5);
+        color: #fff;
+        font-family: $sans;
+        font-weight: 700;
+        font-size: .8rem;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+        cursor: pointer;
+        animation: split-bob 2.6s ease-in-out infinite;
+        transition: background .2s ease, border-color .2s ease;
+
+        svg {
+            width: 1.2rem;
+            height: 1.2rem;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        &:hover, &:focus-visible {
+            background: rgba(255, 255, 255, .16);
+            border-color: #fff;
+            animation-play-state: paused;
+        }
+
+        &:focus-visible {
+            outline: 2px solid $accent;
+            outline-offset: 3px;
+        }
+    }
+
+    // Over the opening, the header lets the photo through.
+    &.es-split-at-opening #header { background: linear-gradient(rgba(20, 16, 14, .75), rgba(20, 16, 14, 0)); }
+
+    // ---------------------------------------------------------- the dots
+    .split-rail {
+        @include dot-rail($accent);
+        transition: opacity .4s ease, visibility .4s;
+    }
+
+    &.es-split-at-opening .split-rail, &.es-split-leaving .split-rail, &.es-split-past .split-rail {
+        opacity: 0;
+        visibility: hidden;
+    }
+
+    // ---------------------------------------------------------- the corner map
+    // Only the pages with a track on the theme's map have one. It sits in the window's lower right corner, open over the
+    // page's opening. Once the story's photos come up, it shrinks to its info line, and pointing at it opens it again.
+    .es-track-widget.is-corner {
+        --split-map-height: clamp(160px, 28vh, 280px);
+        left: auto;
+        right: 0;
+        bottom: 0;
+        width: var(--split-col);
+        border: 0;
+        border-radius: 10px 0 0 0;
+        box-shadow: none;
+        background: $ground;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        opacity: 1 !important;
+        clip-path: inset(var(--split-map-height) 0 0 0 round 10px 0 0 0);
+        transition: clip-path .3s ease;
+
+        .es-track-map { height: var(--split-map-height); }
+        .es-track-collapse { display: none; }
+        .es-track-text .mode { text-wrap: balance; }
+
+        &:hover, &:focus-within { clip-path: inset(0 0 0 0 round 10px 0 0 0); }
+
+        // A button at the end of the info line hints that there is a map to open.
+        .split-map-hint {
+            display: flex;
+            flex: none;
+            align-items: center;
+            gap: .35rem;
+            padding: .35rem .6rem .35rem .75rem;
+            border: 1px solid rgba(242, 166, 90, .55);
+            border-radius: 999px;
+            background: transparent;
+            color: $accent;
+            font: 700 .7rem/1 $sans;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: opacity .3s ease;
+
+            svg {
+                width: .9rem;
+                height: .9rem;
+            }
+        }
+
+        &:hover .split-map-hint, &:focus-within .split-map-hint { opacity: .35; }
+    }
+
+    &.es-split-at-opening .es-track-widget.is-corner {
+        clip-path: inset(0 0 0 0 round 10px 0 0 0);
+
+        .es-track-progress { display: none; }
+        .split-map-hint { visibility: hidden; }  // The map is open already.
+    }
+
+    // The opening's text keeps clear of the open map.
+    &:has(.es-track-widget) .split-hero-text {
+        max-width: min(60rem, 75vw, calc(100vw - var(--split-col) + 6vw - 2rem));
+    }
+
+    // ---------------------------------------------------------- the next and previous parks
+    // A bar along the foot of the window. It slides up with the next park's link once the last photo has held the window
+    // a while; the previous park's joins it as that photo scrolls away. Both stay to the end of the page.
+    .split-next {
+        display: flex;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 640;
+        height: $next-height;
+        background: $ink;
+        transform: translateY(100%);
+        visibility: hidden;
+        transition: transform $settle ease, visibility 0s linear $settle, right $settle ease;
+    }
+
+    &.es-split-has-map:not(.es-split-leaving) .split-next { right: var(--split-col); }
+
+    &.es-split-last .split-next, &.es-split-past .split-next {
+        transform: none;
+        visibility: visible;
+        transition: transform $settle ease, right $settle ease;
+    }
+
+    &:has(.split-next) footer { padding-bottom: calc(1em + #{$next-height}); }
+
+    .split-next-link {
+        display: flex;
+        flex: 1 1 0;
+        min-width: 0;
+        box-sizing: border-box;
+        align-items: center;
+        justify-content: center;
+        gap: .8rem;
+        padding: 0 1.5rem;
+        overflow: hidden;
+        color: #fff;
+        font-family: $sans;
+        font-size: 1.1rem;
+        line-height: 1.25;
+        text-decoration: none;
+        transition: background .2s ease;
+
+        &:hover, &:focus-visible { background: #2a231f; }
+
+        &:focus-visible {
+            outline: 2px solid $accent;
+            outline-offset: -4px;
+        }
+
+        &.is-prev {
+            flex-grow: 0;
+            padding: 0;
+            visibility: hidden;
+            transition: background .2s ease, flex-grow $settle ease, padding $settle ease;
+        }
+    }
+
+    &.es-split-past .split-next-link.is-prev {
+        flex-grow: 1;
+        padding: 0 1.5rem;
+        visibility: visible;
+    }
+
+    .split-next-badge {
+        position: relative;
+        flex: none;
+        width: 49px;
+        height: 32px;
+
+        img { display: block; }
+
+        // The number sits on the state's shape as it does in the parks list.
+        span {
+            position: absolute;
+            top: 0;
+            right: 1px;
+            width: 32px;
+            color: #1f1a17;
+            font-size: 17px;
+            font-weight: 700;
+            line-height: 31px;
+            text-align: center;
+        }
+    }
+
+    .split-next-label {
+        display: block;
+        color: $accent;
+        font-weight: 700;
+        font-size: .65rem;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+    }
+
+    .split-next-text {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+
+        b { font-weight: 700; }
+        small { opacity: .6; }
+    }
+
+    .split-next-arrow {
+        flex: none;
+        color: $accent;
+        font-size: 1.4em;
+    }
+}
+
+@keyframes split-bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(.4rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .es-split.es-split {
+        .split-hero-more { animation: none; }
+
+        .split-frame, .split-slide, .split-next, .split-next-link, .es-track-widget.is-corner { transition: none; }
+    }
+}

@@ -1,5 +1,30 @@
 {% extends "base.html" %}
 
+{#-
+  The photo-forward layout, on a wide screen (a laptop, or a larger iPad held sideways): the page opens on its photos,
+  full bleed, under the park's name and summary, and then the story's photos fill the window in turn while its text
+  scrolls past down the right side. Narrower screens, and browsers without JavaScript, get the regular page unchanged. A
+  page can opt out with `split = false` under `[extra]`.
+
+  The markup is the regular page's: static/split-page.js reshapes it as it loads, and sass/split.scss lays it out only
+  while that script has the layout switched on.
+-#}
+{%- block extraheaders %}
+{{ super() }}
+{%- if page.extra.cover_cdn_key and page.extra | get(key="split", default=true) %}
+  <link rel="stylesheet" href="/split.css">
+{%- endif %}
+{%- endblock extraheaders %}
+
+{%- macro split_link(to, class, label) %}
+<a class="split-next-link {{ class }}" href="{{ to.permalink | safe }}">
+  {%- if class == "is-prev" %}<span class="split-next-arrow" aria-hidden="true">←</span>{% endif %}
+  <span class="split-next-badge"><img src="/common/wa-shape.png" alt="" width="49" height="32"><span>{{ to.extra.seq }}</span></span>
+  <span class="split-next-text"><span class="split-next-label">{{ label }}</span><b>{{ to.title }}</b> <small>{{ to.extra.designator | default(value="State Park") }}</small></span>
+  {%- if class == "is-next" %}<span class="split-next-arrow" aria-hidden="true">→</span>{% endif %}
+</a>
+{%- endmacro split_link %}
+
 {% block content %}
 <div class="park page">
   <div class="title-assembly">
@@ -9,7 +34,7 @@
     </div>
     <div class="title-and-visited">
       <h1 class="title">
-        <span class="name">{{ page.title }}</span>
+        <span class="name" data-initial="{{ page.title | truncate(length=1, end="") }}">{{ page.title }}</span>
         <span class="designator">{% if page.extra.designator %}{{ page.extra.designator }}{% else %}State Park{% endif %}</span>
       </h1>
       <div class="near">
@@ -32,6 +57,18 @@
   <div id="es-content">
   {{ page.content | safe }}
   </div>
+  {%- if page.extra.cover_cdn_key and page.extra | get(key="split", default=true) %}
+  {%- set has_next = page.higher and page.higher.extra.seq %}
+  <div id="split-stage" class="split-stage"></div>
+  {%- if has_next or page.lower %}
+  <nav id="split-next" class="split-next" aria-label="Previous and next parks">
+    {%- if page.lower %}{{ self::split_link(to=page.lower, class="is-prev", label="Previous park") }}{% endif %}
+    {%- if has_next %}{{ self::split_link(to=page.higher, class="is-next", label="Next park") }}{% endif %}
+  </nav>
+  {%- endif %}
+  <script src="/dot-rail.js"></script>
+  <script src="/split-page.js" data-cover="https://img.ericscouten.com/{{ page.extra.cover_cdn_key }}/{{ page.extra.cover }}"></script>
+  {%- endif %}
   {%- if config.extra.track_map and (page.extra.track_key or page.extra.track_url) %}
   {%- include "track_map.html" %}
   {%- else %}

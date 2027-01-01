@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "zola",
+      "runtimeExecutable": "zola",
+      "runtimeArgs": ["serve", "--port", "1146"],
+      "port": 1146,
+      "url": "http://127.0.0.1:1146"
+    }
+  ]
+}
