@@ -383,6 +383,13 @@ $gap: .8rem;
         visibility: hidden;
         pointer-events: none;
     }
+
+    // The theme's "follow along" prompt would cover the opening's caption, so it waits along with the map.
+    .home-at-hero .es-follow.is-shown {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+    }
 }
 
 @keyframes home-bob {

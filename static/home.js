@@ -58,11 +58,15 @@
   WIDE.addEventListener('change', start);
   if (slides.length > 1) setInterval(next, SHOW_FOR);
 
-  // The corner map waits until most of the opening has scrolled away.
+  // The corner map and the "follow along" prompt wait until most of the opening has scrolled away. The prompt places
+  // itself above the map as the page scrolls, so it gets one more scroll event once the map is there to clear.
   new IntersectionObserver(entries => {
     const ratio = entries[entries.length - 1].intersectionRatio;
     inView = ratio > 0;
-    root.classList.toggle('home-at-hero', ratio > .35);
+    const atHero = ratio > .35;
+    if (atHero === root.classList.contains('home-at-hero')) return;
+    root.classList.toggle('home-at-hero', atHero);
+    dispatchEvent(new Event('scroll'));
   }, { threshold: [0, .35, .4] }).observe(hero);
 
   // The button opens the corner map's full-screen view.
